@@ -121,12 +121,12 @@ ${gtm}<meta charset="utf-8">
 <footer>
 <div class="wrap">
   <div class="tb">
-    <div class="tb-logo"><img src="/assets/logo.png" alt="Nishlab Creations logo" width="96" height="102"><div><span class="mono">Institute</span><b>NISHLAB CREATIONS</b><br>C.G.S. Colony, Sector 7, Antop Hill, Mumbai, Maharashtra 400037</div></div>
-    <div><span class="mono">WhatsApp / call</span><a href="https://wa.me/918424099617">+91 84240 99617</a></div>
-    <div><span class="mono">Email</span><a href="mailto:nishad@nishlabcreations.com">nishad@nishlabcreations.com</a></div>
-    <div><span class="mono">Portals</span><a href="https://lms.nishlabcreations.online">Student login</a><br><a href="https://certificate.nishlabcreations.online">Verify certificate</a></div>
+    <div class="tb-logo"><div class="tb-side"><img src="/assets/logo.png" alt="Nishlab Creations logo" width="96" height="102"><a class="tb-map" href="https://maps.google.com/?q=NISHLAB+CREATIONS%2C+C.G.S.+Colony%2C+Sector+7%2C+Antop+Hill%2C+Mumbai+400037" target="_blank" rel="noopener" aria-label="Open NISHLAB CREATIONS in Google Maps"><svg viewBox="0 0 100 66" aria-hidden="true"><rect width="100" height="66" fill="#dfe8dc"/><path d="M62 0h38v24L70 30z" fill="#b9d9b0"/><path d="M0 50 Q24 40 40 66H0z" fill="#a9cfe8"/><path d="M-4 24 104 44M34 -4 22 70M76 -4 66 70" stroke="#fff" stroke-width="7" fill="none"/><path d="M50 50C40 37 37 32 37 25a13 13 0 0 1 26 0c0 7-3 12-13 25z" fill="#d93025"/><circle cx="50" cy="25" r="5" fill="#fff"/></svg><span>View map</span></a></div><div><span class="mono">Institute</span><b>NISHLAB CREATIONS</b><br>C.G.S. Colony, Sector 7, Antop Hill, Mumbai, Maharashtra 400037</div></div>
+    <div><span class="mono">Courses</span><div class="tb-links two"><a href="/courses/autocad-professional/">AutoCAD</a><a href="/courses/solidworks-professional/">SolidWorks</a><a href="/courses/advanced-solidworks-spm/">SolidWorks SPM</a><a href="/courses/catia-v5-professional/">CATIA V5</a><a href="/courses/creo-parametric/">Creo</a><a href="/courses/fusion-360/">Fusion 360</a><a href="/courses/ansys-workbench-professional/">ANSYS</a><a href="/courses/keyshot/">KeyShot</a><a href="/courses/python-for-engineers/">Python</a><a href="/courses/advanced-excel-vba-for-engineers/">Excel + VBA</a><a href="/courses/interview-resume-and-portfolio-preparation/">Interview and resume</a></div></div>
+    <div><span class="mono">Contact</span><div class="tb-links"><a href="https://wa.me/918424099617">+91 84240 99617</a><a href="mailto:nishad@nishlabcreations.com">nishad@nishlabcreations.com</a></div><a class="btn tb-cta" href="https://wa.me/918424099617?text=Hi%20NISHLAB%2C%20I%20want%20to%20book%20a%20free%20demo." target="_blank" rel="noopener">Book a free demo</a></div>
+    <div><span class="mono">Portals</span><div class="tb-links"><a href="https://lms.nishlabcreations.online">Student login</a><a href="https://certificate.nishlabcreations.online">Verify certificate</a></div></div>
   </div>
-  <div class="copy"><span>© 2026 NISHLAB CREATIONS · ISO 9001:2015 certified</span><span class="mono"><a href="/">Back to home</a></span></div>
+  <div class="copy"><span>© 2026 NISHLAB CREATIONS</span><span class="mono"><a href="/">Back to home</a></span></div>
 </div>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -154,6 +154,7 @@ if(!list.length){for(var i=1;i<=3;i++)grid.appendChild(el("<article class='pcard
 })();
 ${trk}
 </script>
+<script src="/offers.js"></script>
 </body>
 </html>`;
   fs.mkdirSync(`courses/${sl}`,{recursive:true});fs.writeFileSync(`courses/${sl}/index.html`,html);
