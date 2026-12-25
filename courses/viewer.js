@@ -1,6 +1,7 @@
 /* NISHLAB project viewer: loads STEP / IGES / BREP in the browser and shows it with drag-to-orbit.
    Used by every course page. Needs three.js (r128) loaded first. */
 (function(){
+var SOFT=(document.currentScript&&document.currentScript.src||"/courses/viewer.js").replace(/(courses\/)?viewer\.js.*$/,"soft3d.js");
 var OCCT_BASE="https://cdn.jsdelivr.net/npm/occt-import-js@0.0.23/dist/";
 var occtP=null;
 function loadScript(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=function(){rej(new Error("Could not load 3D engine"))};document.head.appendChild(s)})}
@@ -83,10 +84,42 @@ function mount(box,model){
     })
     .catch(function(e){say(e.message||"Could not load the model");btn.disabled=false;btn.textContent="Try again"});
   }
+  /* same model on a plain canvas, for browsers with WebGL switched off */
+  function softShow(r){
+    if(!window.NISHLAB_soft3D){
+      var sc=document.createElement("script");sc.src=SOFT;sc.onload=function(){softShow(r)};
+      sc.onerror=function(){box.querySelector(".pv-intro").style.display="";say("3D could not open in this browser")};document.head.appendChild(sc);return;
+    }
+    var lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+    r.meshes.forEach(function(m){var p=m.attributes.position.array;for(var i=0;i<p.length;i++){var a=i%3;if(p[i]<lo[a])lo[a]=p[i];if(p[i]>hi[a])hi[a]=p[i]}});
+    var mv=[],span=Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])||1;
+    var parts=r.meshes.map(function(m,k){
+      var c=PAL[k%PAL.length];mv.push({x:-(lo[0]+hi[0])/2,y:-(lo[1]+hi[1])/2,z:-(lo[2]+hi[2])/2});
+      return {pos:m.attributes.position.array,ix:m.index.array,color:m.color||[(c>>16&255)/255,(c>>8&255)/255,(c&255)/255]};
+    });
+    var st={dist:4.6,rx:.5,ry:-.6,auto:!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches),wire:false},d=null;
+    var S=window.NISHLAB_soft3D(wrap,parts,function(now,dt){if(st.auto)st.ry+=dt*.24;return {rx:st.rx,ry:st.ry,dist:st.dist,scale:2.7/span,wire:st.wire,move:mv}}),c=S.canvas;
+    wrap.insertBefore(c,wrap.firstChild);wrap.dataset.soft="1";wrap.__soft=S;
+    function zoom(f){st.dist=Math.max(1.6,Math.min(12,st.dist*f))}
+    c.addEventListener("pointerdown",function(e){d={x:e.clientX,y:e.clientY};st.auto=false;wrap.classList.add("on");c.setPointerCapture(e.pointerId)});
+    c.addEventListener("pointermove",function(e){if(!d)return;st.ry+=(e.clientX-d.x)*.008;st.rx=Math.max(-1.5,Math.min(1.5,st.rx+(e.clientY-d.y)*.008));d.x=e.clientX;d.y=e.clientY});
+    c.addEventListener("pointerup",function(){d=null});c.addEventListener("pointercancel",function(){d=null});
+    wrap.addEventListener("pointerleave",function(){wrap.classList.remove("on")});
+    c.addEventListener("wheel",function(e){if(!wrap.classList.contains("on"))return;e.preventDefault();zoom(e.deltaY>0?1.08:.92)},{passive:false});
+    var b=function(a){return box.querySelector('[data-a="'+a+'"]')};
+    b("zin").onclick=function(){zoom(.85)};b("zout").onclick=function(){zoom(1.18)};
+    b("reset").onclick=function(){st.dist=4.6;st.rx=.5;st.ry=-.6;st.auto=true};
+    b("wire").setAttribute("aria-pressed","false");b("wire").onclick=function(){st.wire=!st.wire;b("wire").setAttribute("aria-pressed",String(st.wire))};
+    b("full").onclick=function(){if(document.fullscreenElement)document.exitFullscreen();else if(wrap.requestFullscreen)wrap.requestFullscreen()};
+    box.querySelector(".pv-bar").hidden=false;
+  }
   function show(r){
     wrap.classList.add("live");wrap.style.background="";box.querySelector(".pv-intro").style.display="none";
     var canvas=document.createElement("canvas");wrap.insertBefore(canvas,wrap.firstChild);
-    var R=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+    var R=null;
+    try{if(window.THREE)R=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true})}catch(e){R=null}
+    if(!R){canvas.remove();softShow(r);return}
+    canvas.addEventListener("webglcontextlost",function(e){e.preventDefault();if(canvas.parentNode){canvas.remove();softShow(r)}});
     R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
     var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.01,1e5);
     scene.add(new THREE.AmbientLight(0xffffff,.6));

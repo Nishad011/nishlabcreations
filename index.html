@@ -720,6 +720,7 @@ footer{margin-top:96px;border-top:1px solid var(--line);padding:32px 0 40px}
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="/soft3d.js"></script>
 <script src="/flashcards.js" defer></script>
 <script>
 (function(){
@@ -910,7 +911,37 @@ function hero2D(){
     angle+=reduce?0:dt*(.35+Math.min(6,scrollVel)*.5);scrollVel*=.92;draw2D(cv,M,Z1,Z2,angle,{dim:false});})(performance.now());
   $("m-explode").hidden=true;
 }
-if(!(window.THREE&&hero3D()))hero2D();
+/* No WebGL in this browser: draw the same assembly on a plain canvas */
+var softOn=false;
+function heroSoft(){
+  if(softOn)return true;
+  if(!window.NISHLAB_soft3D)return false;
+  try{
+    var bin=atob(BELL_B64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    var jl=new DataView(u.buffer).getUint32(0,true),meta=JSON.parse(new TextDecoder().decode(u.subarray(4,4+jl)));
+    var off=(4+jl+3)&~3,pad=function(n){return (n+3)&~3};
+    var COL={"Base Plate":[.22,.27,.33],"Bracket":[.54,.62,.70],"Bush":[.85,.87,.9],"Roller":[1,.42,.1],"Shaft":[.32,.37,.43]},moves=[];
+    var parts=meta.parts.map(function(p){
+      var q=new Int16Array(u.buffer,off,p.nv*3);off+=pad(p.nv*6);var ix=new Uint16Array(u.buffer,off,p.ni);off+=pad(p.ni*2);
+      var pos=new Float32Array(p.nv*3),lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+      for(var k=0;k<pos.length;k++){var v=pos[k]=q[k]*meta.step,a=k%3;if(v<lo[a])lo[a]=v;if(v>hi[a])hi[a]=v}
+      var c=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,(lo[2]+hi[2])/2],sg=c[0]<0?-1:1,o=[0,0,0];
+      if(p.n==="Base Plate")o=[0,-30,0];else if(p.n==="Bracket")o=[sg*34,0,0];else if(p.n==="Bush")o=[sg*19,0,0];else if(p.n==="Roller")o=[0,28,0];else if(p.n==="Shaft")o=[52,28,0];
+      moves.push({o:o,roll:p.n==="Roller",x:0,y:0,z:0,spin:0,cx:c[0],cy:c[1],cz:c[2]});
+      return {pos:pos,ix:ix,color:COL[p.n]||[.5,.58,.66]};
+    });
+    var ex=0,S=window.NISHLAB_soft3D(vp,parts,function(now,dt){
+      angle+=reduce?0:dt*(.35+Math.min(6,scrollVel)*.5);scrollVel*=.85;ex+=((mode.explode?1:0)-ex)*.15;
+      moves.forEach(function(m){m.x=m.o[0]*ex;m.y=m.o[1]*ex;m.z=m.o[2]*ex;m.spin=m.roll?angle*2:0});
+      var w=vp.clientWidth,base=w<420?122:w<620?108:94;
+      return {rx:baseRX+drag.rx,ry:baseRY+drag.ry+(reduce?0:Math.sin(now/3000)*.08)+angle*.3,dist:base*(1+ex*.32),scale:40/meta.span,wire:mode.wire,move:moves};
+    });
+    vp.insertBefore(S.canvas,cv);cv.style.display="none";$("m-explode").hidden=false;softOn=true;window.NISHLAB_heroSoft=S;return true;
+  }catch(e){return false}
+}
+if(!(window.THREE&&hero3D())&&!heroSoft())hero2D();
+/* graphics can also stop while the page is open */
+cv.addEventListener("webglcontextlost",function(e){e.preventDefault();heroSoft()});
 
 /* ---------- ticker ---------- */
 var track=$("track"),tx=0;
