@@ -35,11 +35,26 @@ var PAL=[0x7f93a8,0xff6a1a,0xd9dee4,0x3b4550,0x5d7a96,0xb8c4d0,0x2b3540];
 
 function mount(box,model){
   var wrap=box.querySelector(".pv-stage"),btn=box.querySelector(".pv-load"),msg=box.querySelector(".pv-msg");
+  if(/\.(png|jpe?g|webp)(\?|$)/i.test(model)){ /* a drawing, report or sheet instead of a 3D model */
+    var im=document.createElement("img");im.src=model;im.alt=(box.querySelector("h3")||{}).textContent||"Project sheet";im.loading="lazy";
+    im.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top";
+    var lk=document.createElement("a");lk.className="btn";lk.href=model;lk.target="_blank";lk.rel="noopener";lk.textContent="View full size";
+    lk.style.cssText="position:absolute;right:12px;bottom:12px;padding:9px 16px;font-size:.9rem";
+    wrap.textContent="";wrap.appendChild(im);wrap.appendChild(lk);return;
+  }
   btn.addEventListener("click",function(){btn.disabled=true;start()});
   if(/\.mesh(\?|$)/i.test(model)){var pst=model.replace(/\.mesh(\?.*)?$/i,".jpg");wrap.style.background="linear-gradient(rgba(10,16,24,.35),rgba(10,16,24,.55)),url("+pst+") center/cover no-repeat"}
   function say(t){msg.textContent=t}
   function parseMesh(buf){
     var dv=new DataView(buf);
+    if(buf.byteLength>=8&&dv.getUint32(0,true)===0x324d4c4e){ /* NLM2: several coloured parts */
+      var out=[],o=8;
+      for(var n=dv.getUint32(4,true);n>0;n--){
+        var c=[dv.getFloat32(o,true),dv.getFloat32(o+4,true),dv.getFloat32(o+8,true)],v=dv.getUint32(o+12,true),t=dv.getUint32(o+16,true);o+=20;
+        out.push({color:c,attributes:{position:{array:new Float32Array(buf,o,v*3)}},index:{array:new Uint32Array(buf,o+v*12,t*3)}});o+=v*12+t*12;
+      }
+      return {success:true,meshes:out};
+    }
     if(buf.byteLength<12||dv.getUint32(0,true)!==0x314d4c4e)throw new Error("Could not read this model file");
     var nv=dv.getUint32(4,true),nf=dv.getUint32(8,true);
     return {success:true,meshes:[{attributes:{position:{array:new Float32Array(buf,12,nv*3)}},index:{array:new Uint32Array(buf,12+nv*12,nf*3)}}]};
