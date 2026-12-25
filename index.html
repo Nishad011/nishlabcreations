@@ -843,11 +843,13 @@ function hero3D(){
   var R;
   try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){return false}
   var meta;try{meta=decodeBell()}catch(e){return false}
-  R.setPixelRatio(Math.min(window.innerWidth<700?1.5:2,window.devicePixelRatio||1));
+  var lit=!!window.NISHLAB_studio;
+  R.setPixelRatio(Math.min(2,Math.max(1.5,window.devicePixelRatio||1)));
   var scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,500);cam.position.set(0,0,72);
+  if(lit)window.NISHLAB_studio(R,scene);else{
   scene.add(new THREE.AmbientLight(0xffffff,.55));
   var d=new THREE.DirectionalLight(0xffffff,.95);d.position.set(25,35,50);scene.add(d);
-  var pl=new THREE.PointLight(0xff6a1a,1.4,160);pl.position.set(-30,-15,30);scene.add(pl);
+  var pl=new THREE.PointLight(0xff6a1a,1.4,160);pl.position.set(-30,-15,30);scene.add(pl);}
   var root=new THREE.Group();scene.add(root);
   var model=new THREE.Group();root.add(model);
   model.scale.setScalar(40/meta.span);
@@ -865,7 +867,7 @@ function hero3D(){
     var geo=p.geo;geo.computeBoundingBox();
     var ctr=new THREE.Vector3();geo.boundingBox.getCenter(ctr);
     if(p.n==="Roller"){geo.translate(-ctr.x,-ctr.y,-ctr.z)}
-    var mat=new THREE.MeshStandardMaterial({color:st.c,metalness:.45,roughness:.4,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+    var hx=st.c,mat=lit?window.NISHLAB_material(p.n==="Bracket"?[.72,.76,.8]:p.n==="Shaft"?[.6,.65,.7]:[(hx>>16&255)/255,(hx>>8&255)/255,(hx&255)/255]):new THREE.MeshStandardMaterial({color:st.c,metalness:.45,roughness:.4,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
     var mesh=new THREE.Mesh(geo,mat);
     var em=new THREE.LineBasicMaterial({color:st.e,transparent:true,opacity:.4});
     var ed=new THREE.LineSegments(new THREE.EdgesGeometry(geo,24),em);
@@ -898,7 +900,7 @@ function hero3D(){
     });
     meshes.forEach(function(m){m.visible=!mode.wire});
     wires.forEach(function(w){w.visible=mode.wire});
-    edgeMats.forEach(function(m){m.opacity=mode.wire?.95:.4});
+    edgeMats.forEach(function(m){m.opacity=mode.wire?.95:(lit?0:.4)});
     var idle=reduce?0:Math.sin(now/3000)*.08;
     root.rotation.x=baseRX+drag.rx;root.rotation.y=baseRY+drag.ry+idle+angle*.3;
     R.render(scene,cam);
@@ -920,7 +922,7 @@ function heroSoft(){
     var bin=atob(BELL_B64),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     var jl=new DataView(u.buffer).getUint32(0,true),meta=JSON.parse(new TextDecoder().decode(u.subarray(4,4+jl)));
     var off=(4+jl+3)&~3,pad=function(n){return (n+3)&~3};
-    var COL={"Base Plate":[.22,.27,.33],"Bracket":[.54,.62,.70],"Bush":[.85,.87,.9],"Roller":[1,.42,.1],"Shaft":[.32,.37,.43]},moves=[];
+    var COL={"Base Plate":[.22,.27,.33],"Bracket":[.72,.76,.8],"Bush":[.85,.87,.9],"Roller":[1,.42,.1],"Shaft":[.6,.65,.7]},moves=[];
     var parts=meta.parts.map(function(p){
       var q=new Int16Array(u.buffer,off,p.nv*3);off+=pad(p.nv*6);var ix=new Uint16Array(u.buffer,off,p.ni);off+=pad(p.ni*2);
       var pos=new Float32Array(p.nv*3),lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
