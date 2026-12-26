@@ -33,7 +33,17 @@ var skew=window.NISHLAB_PREVIEW_NOW?Date.parse(window.NISHLAB_PREVIEW_NOW)-Date.
 function now(){return Date.now()+skew}
 function phaseAt(t){return !ON||t>=T.nyEnd?"":t>=T.xmasEnd?"ny":"xmas"}
 var phase=phaseAt(now());
-if(!phase)return;
+var WS='<div class="f-ws"><div class="wrap"><span><b>Free online workshop:</b> AutoCAD and SolidWorks, Sat 9 Jan, 10 am to 12 pm IST</span><a href="'+FORM+'" target="_blank" rel="noopener">Reserve a free seat →</a></div></div>';
+if(!phase){ /* normal site: only the workshop strip, until the workshop ends */
+  var hd=document.querySelector("header");
+  if(ON&&hd&&now()<T.workshopEnd){
+    var st=document.createElement("style");
+    st.textContent=".f-ws{background:#f4c95d;color:#1b1200;font-size:.96rem}.f-ws .wrap{display:flex;gap:6px 18px;align-items:center;justify-content:center;flex-wrap:wrap;padding-top:9px;padding-bottom:9px;text-align:center}.f-ws a{font-weight:600;color:#1b1200;padding:4px 0}";
+    document.head.appendChild(st);hd.insertAdjacentHTML("beforebegin",WS);
+    var wt=setInterval(function(){if(now()>=T.workshopEnd){clearInterval(wt);var w=document.querySelector(".f-ws");if(w)w.remove()}},1000);
+  }
+  return;
+}
 var end=phase==="xmas"?T.xmasEnd:T.nyEnd;
 var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 var inr=function(v){return "₹"+v.toLocaleString("en-IN")};
@@ -115,7 +125,7 @@ var header=document.querySelector("header");
 
 /* free workshop strip, removed when the workshop ends */
 var ws=null;
-if(now()<T.workshopEnd)ws=add('<div class="f-ws"><div class="wrap"><span><b>Free online workshop:</b> AutoCAD and SolidWorks, Sat 9 Jan, 10 am to 12 pm IST</span><a href="'+FORM+'" target="_blank" rel="noopener">Reserve a free seat →</a></div></div>',header,"beforebegin");
+if(now()<T.workshopEnd)ws=add(WS,header,"beforebegin");
 
 var CD='<div class="f-cd" role="timer" aria-label="Time left"><div><b data-u="d">0</b><span>days</span></div><div><b data-u="h">0</b><span>hours</span></div><div><b data-u="m">0</b><span>min</span></div><div><b data-u="s">0</b><span>sec</span></div></div>';
 var bySlug={};COURSES.forEach(function(c){bySlug[c.s]=c});
