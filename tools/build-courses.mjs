@@ -1,5 +1,51 @@
 /* Generates /courses/<slug>/index.html for every course in index.html's `var C=[...]`
    and sitemap.xml.   Run from the repo root:  node tools/build-courses.mjs  */
+const SEO={
+ "autocad-professional": [
+  "Learn AutoCAD Online: Live Course from Mumbai | NISHLAB",
+  "Live AutoCAD course from Mumbai: 2D drafting, layouts, plotting, isometric and 3D modelling. 36 hours over 18 days with a project. Free demo."
+ ],
+ "solidworks-professional": [
+  "Learn SolidWorks Online: Live Course from Mumbai | NISHLAB",
+  "Live SolidWorks course from Mumbai: parts, assemblies, GD&T drawings, sheet metal, surfacing and simulation. 48 hours with a project. Free demo."
+ ],
+ "advanced-solidworks-spm": [
+  "Learn SPM Machine Design in SolidWorks, Mumbai | NISHLAB",
+  "Design a special purpose machine in SolidWorks: layout, drives, frame, fixtures and calculations. 40 live online hours from Mumbai. Free demo."
+ ],
+ "catia-v5-professional": [
+  "Learn CATIA V5 Online: Live Course from Mumbai | NISHLAB",
+  "Live CATIA V5 course from Mumbai: part design, DMU kinematics, GD&T, sheet metal, surfacing and wire harness. 48 hours with a project. Free demo."
+ ],
+ "creo-parametric": [
+  "Learn Creo Online: Live Course from Mumbai | NISHLAB",
+  "Live online Creo course from Mumbai: machined and sheet-metal parts, assemblies and drawings. 48 hours over 24 days with a project. Free demo."
+ ],
+ "fusion-360": [
+  "Learn Fusion 360 Online: Live Course, Mumbai | NISHLAB",
+  "Live Fusion 360 course from Mumbai: modelling, assemblies, drawings and first CAM steps. 30 hours over 15 days with a project. Free demo."
+ ],
+ "ansys-workbench-professional": [
+  "Learn ANSYS Online: Live Course from Mumbai | NISHLAB",
+  "Live online ANSYS course from Mumbai: APDL, Workbench structural studies and CFD, with 36 lab experiments. 48 hours and a capstone. Free demo."
+ ],
+ "keyshot": [
+  "Learn KeyShot Online: Live Course from Mumbai | NISHLAB",
+  "Live KeyShot course from Mumbai: turn CAD models into renders that look like product photos. 20 hours over 10 days with a project. Free demo."
+ ],
+ "python-for-engineers": [
+  "Learn Python for Engineers Online, from Mumbai | NISHLAB",
+  "Live Python course for mechanical engineers from Mumbai: basics, NumPy, Pandas and CAD automation. 24 hours over 12 days. Free demo."
+ ],
+ "advanced-excel-vba-for-engineers": [
+  "Learn Excel VBA for Engineers Online, Mumbai | NISHLAB",
+  "Live Excel and VBA course for engineers from Mumbai: formulas, lookups, dashboards and macros. 18 hours over 9 days with a project. Free demo."
+ ],
+ "interview-resume-and-portfolio-preparation": [
+  "Learn Interview and Resume Skills, from Mumbai | NISHLAB",
+  "Live online interview, resume, portfolio and LinkedIn preparation from Mumbai, with mock interviews. 24 hours over 12 days. Free demo."
+ ]
+}; /* Google title (max 60) and description (max 155) */
 import fs from 'fs';
 const s=fs.readFileSync('index.html','utf8');
 const a=s.indexOf('var C=[')+6,e=s.indexOf('];',s.indexOf('Placement-ready professional profile'))+1;
@@ -48,13 +94,12 @@ const extra=`
 @media (max-width:420px){.pgrid{grid-template-columns:1fr}}
 `;
 fs.mkdirSync('courses',{recursive:true});
-const urls=['https://nishlabcreations.online/'];
+const urls=['https://nishlabcreations.online/','https://nishlabcreations.online/learn-cad-software/']; /* the "Learn" question sections are added to the course pages after this tool runs */
 C.forEach((c,idx)=>{
   const sl=slug(c.n),url=`https://nishlabcreations.online/courses/${sl}/`;urls.push(url);
   const road=c.days?c.days.map((t,k)=>`<li><span>Day ${String(k+1).padStart(2,'0')}</span>${esc(t)}</li>`).join(''):c.ranges.map(r=>`<li><span>Day ${r[0]}</span>${esc(r[1])}</li>`).join('');
   const wa=`https://wa.me/918424099617?text=${encodeURIComponent(`Hi NISHLAB, I want to book a free demo for the ${c.n} course.`)}`;
-  const title=`${c.n} Course Online | NISHLAB CREATIONS`;
-  const desc=`${c.p} Live online, ${c.h} hours over ${c.d} days, with an industry capstone project. Fee ${inr(c.f)}.`;
+  const [title,desc]=SEO[sl.replace("-spm-design-engineering","-spm")]||[`${c.n} Course Online | NISHLAB CREATIONS`,c.p];
   const ld={"@context":"https://schema.org","@type":"Course","name":c.n,"description":c.p,"provider":{"@type":"EducationalOrganization","name":"NISHLAB CREATIONS","sameAs":"https://nishlabcreations.online/"},"hasCourseInstance":{"@type":"CourseInstance","courseMode":"online","courseWorkload":`PT${c.h}H`}};
   const rel=C.filter(x=>x!==c).map(x=>`<a href="/courses/${slug(x.n)}/">${esc(x.n)}</a>`).join('');
   const html=`<!DOCTYPE html>
@@ -69,7 +114,7 @@ ${gtm}<meta charset="utf-8">
 <meta name="theme-color" content="#0e1114">
 <meta property="og:type" content="website"><meta property="og:site_name" content="NISHLAB CREATIONS">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
-<meta property="og:url" content="${url}"><meta property="og:image" content="https://nishlabcreations.online/og-image.jpg">
+<meta property="og:url" content="${url}"><meta property="og:image" content="https://nishlabcreations.online/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
