@@ -7,7 +7,7 @@ var ON=true;
 var T={
   xmasEnd:Date.parse("2026-12-31T00:00:00+05:30"),   /* 30 Dec, 11:59 pm IST */
   nyEnd:Date.parse("2027-01-01T00:00:00+05:30"),     /* 1 Jan, 12:00 am IST */
-  workshopEnd:Date.parse("2026-12-26T12:00:00+05:30")
+  workshopEnd:Date.parse("2027-01-09T12:00:00+05:30")
 };
 var FORM="https://docs.google.com/forms/d/e/1FAIpQLSfpgJ_Z2748lgW3c-Q0E2xXLykWBY_U9_z6o36z0snlyTnnYw/viewform";
 var WA="https://wa.me/918424099617?text=";
@@ -115,7 +115,7 @@ var header=document.querySelector("header");
 
 /* free workshop strip, removed when the workshop ends */
 var ws=null;
-if(now()<T.workshopEnd)ws=add('<div class="f-ws"><div class="wrap"><span><b>Free online workshop:</b> AutoCAD and SolidWorks, Sat 26 Dec, 10 am to 12 pm IST</span><a href="'+FORM+'" target="_blank" rel="noopener">Reserve a free seat →</a></div></div>',header,"beforebegin");
+if(now()<T.workshopEnd)ws=add('<div class="f-ws"><div class="wrap"><span><b>Free online workshop:</b> AutoCAD and SolidWorks, Sat 9 Jan, 10 am to 12 pm IST</span><a href="'+FORM+'" target="_blank" rel="noopener">Reserve a free seat →</a></div></div>',header,"beforebegin");
 
 var CD='<div class="f-cd" role="timer" aria-label="Time left"><div><b data-u="d">0</b><span>days</span></div><div><b data-u="h">0</b><span>hours</span></div><div><b data-u="m">0</b><span>min</span></div><div><b data-u="s">0</b><span>sec</span></div></div>';
 var bySlug={};COURSES.forEach(function(c){bySlug[c.s]=c});
