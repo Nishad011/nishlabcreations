@@ -10,23 +10,23 @@ var T={
   workshopEnd:Date.parse("2027-01-09T12:00:00+05:30")
 };
 var FORM="https://docs.google.com/forms/d/e/1FAIpQLSfpgJ_Z2748lgW3c-Q0E2xXLykWBY_U9_z6o36z0snlyTnnYw/viewform";
-var WA="https://wa.me/918424099617?text=";
+var WA="https://wa.me/918424099617?text=",PAY="https://payments.nishlabcreations.online/";
 /* fee = normal fee, xmas = Christmas fee (leave out for no Christmas discount) */
 var COURSES=[
- {s:"autocad-professional",n:"AutoCAD",h:36,fee:6000,xmas:4000},
- {s:"solidworks-professional",n:"SolidWorks",h:48,fee:8000,xmas:6000},
- {s:"ansys-workbench-professional",n:"ANSYS",h:48,fee:12000,xmas:6000},
- {s:"advanced-solidworks-spm",n:"SolidWorks SPM",h:40,fee:15000,xmas:6000},
- {s:"catia-v5-professional",n:"CATIA V5",h:48,fee:10000},
- {s:"creo-parametric",n:"Creo",h:48,fee:9999},
- {s:"fusion-360",n:"Fusion 360",h:30,fee:5999},
- {s:"keyshot",n:"KeyShot",h:20,fee:3999},
- {s:"python-for-engineers",n:"Python",h:24,fee:3999},
- {s:"advanced-excel-vba-for-engineers",n:"Excel + VBA",h:18,fee:3999}
+ {s:"autocad-professional",p:"ac",n:"AutoCAD",h:36,fee:5999,xmas:3999},
+ {s:"solidworks-professional",p:"sw",n:"SolidWorks",h:48,fee:7999,xmas:5999},
+ {s:"ansys-workbench-professional",p:"ansys",n:"ANSYS",h:48,fee:11999,xmas:5999},
+ {s:"advanced-solidworks-spm",p:"spm",n:"SolidWorks SPM",h:40,fee:14999,xmas:5999},
+ {s:"catia-v5-professional",p:"catia",n:"CATIA V5",h:48,fee:9999},
+ {s:"creo-parametric",p:"creo",n:"Creo",h:48,fee:9999},
+ {s:"fusion-360",p:"f360",n:"Fusion 360",h:30,fee:5999},
+ {s:"keyshot",p:"keyshot",n:"KeyShot",h:20,fee:3999},
+ {s:"python-for-engineers",p:"python",n:"Python",h:24,fee:3999},
+ {s:"advanced-excel-vba-for-engineers",p:"vba",n:"Excel + VBA",h:18,fee:3999}
 ];
 /* New Year combo: any PICK courses for COMBO. Courses under COMBO_MIN are left out,
    because two of them can cost less than the combo at normal fees. */
-var COMBO=10000,COMBO_FIRST=6000,PICK=2,COMBO_MIN=5000;
+var COMBO=9999,COMBO_FIRST=5999,PICK=2,COMBO_MIN=5000;
 var PAIR=COURSES.filter(function(c){return c.fee>=COMBO_MIN});
 
 var skew=window.NISHLAB_PREVIEW_NOW?Date.parse(window.NISHLAB_PREVIEW_NOW)-Date.now():0;
@@ -133,13 +133,13 @@ var home=document.querySelector(".hero"),slug=(document.querySelector('link[rel=
 
 if(home&&phase==="xmas"){
   add('<div class="f-offer" id="offer"><div class="f-in"><div class="f-top"><div><h2>Christmas fees, until 30 December.</h2><p>Same live classes, same mentor, same certificate. This offer ends on 30 December, 11:59 pm IST.</p></div>'+CD+'</div><div class="f-tiles">'+
-    COURSES.filter(function(c){return c.xmas}).map(function(c){return '<div class="f-tile"><h3>'+c.n+'</h3><small>'+c.h+' hours, live online</small><span class="now">'+inr(c.xmas)+'</span><span class="was"><s>'+inr(c.fee)+'</s> <span style="white-space:nowrap">save '+inr(c.fee-c.xmas)+'</span></span><a href="'+wa("Hi NISHLAB, I want the Christmas offer for "+c.n+" at "+inr(c.xmas)+".")+'" target="_blank" rel="noopener">Get this fee</a></div>'}).join("")+
+    COURSES.filter(function(c){return c.xmas}).map(function(c){return '<div class="f-tile"><h3>'+c.n+'</h3><small>'+c.h+' hours, live online</small><span class="now">'+inr(c.xmas)+'</span><span class="was"><s>'+inr(c.fee)+'</s> <span style="white-space:nowrap">save '+inr(c.fee-c.xmas)+'</span></span><a href="'+PAY+'?course='+c.p+'" aria-label="Enrol in '+c.n+' at '+inr(c.xmas)+'">Enrol now</a></div>'}).join("")+
     '</div></div></div>',home,"beforebegin");
 }
 if(home&&phase==="ny"){
   var box=add('<div class="f-offer" id="offer"><canvas aria-hidden="true"></canvas><div class="f-in"><div class="f-top"><div><h2>Any '+PICK+' courses for '+inr(COMBO)+'. Today only.</h2><p>Choose from the '+PAIR.length+' courses below. The offer closes at midnight, when 2027 begins. Pay '+inr(COMBO_FIRST)+' at admission and '+inr(COMBO-COMBO_FIRST)+' later.</p></div>'+CD+'</div><div class="f-pick" role="group" aria-label="Pick two courses">'+
     PAIR.map(function(c,i){return '<button type="button" aria-pressed="false" data-i="'+i+'">'+c.n+'<small>'+inr(c.fee)+'</small></button>'}).join("")+
-    '</div><div class="f-sum"><p aria-live="polite"></p><a class="btn" target="_blank" rel="noopener">Get my combo on WhatsApp →</a></div></div></div>',home,"beforebegin");
+    '</div><div class="f-sum"><p aria-live="polite"></p><a class="btn">Enrol in this combo →</a></div></div></div>',home,"beforebegin");
   fwCv=box.querySelector("canvas");
   var sel=[],msg=box.querySelector(".f-sum p"),go=box.querySelector(".f-sum .btn"),bt=[].slice.call(box.querySelectorAll(".f-pick button"));
   var paint=function(){
@@ -147,7 +147,7 @@ if(home&&phase==="ny"){
     var full=sel.length===PICK,sum=sel.reduce(function(a,i){return a+PAIR[i].fee},0);
     msg.innerHTML=full?'<s>'+inr(sum)+'</s> <strong>'+inr(COMBO)+'</strong>, you save <strong>'+inr(sum-COMBO)+'</strong>':sel.length?"Pick "+(PICK-sel.length)+" more":"Pick any "+PICK+" courses to see your saving";
     go.setAttribute("aria-disabled",String(!full));
-    if(full)go.href=wa("Hi NISHLAB, I want the New Year combo at "+inr(COMBO)+": "+sel.map(function(i){return PAIR[i].n}).join(", ")+".");else go.removeAttribute("href");
+    if(full)go.href=PAY+"?course=combo&pair="+sel.map(function(i){return PAIR[i].p}).join(",");else go.removeAttribute("href");
   };
   bt.forEach(function(b,i){b.addEventListener("click",function(){var k=sel.indexOf(i);k>-1?sel.splice(k,1):sel.push(i);paint()})});
   paint();
