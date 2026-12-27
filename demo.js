@@ -1,5 +1,5 @@
 /* Demo videos: the player loads only when someone presses play, so pages stay fast.
-   To add or change a class video: edit data-drive on the button (the id in the Google Drive link). The file must be shared as "Anyone with the link". */
+   To change a video: replace the mp4 and jpg in /assets/demo/. A Google Drive video also works with data-drive (the id in its link), if shared as "Anyone with the link". */
 (function(){
 var c=document.createElement("style");
 c.textContent=".dv{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;cursor:pointer;color:#fff;font:inherit}"+
@@ -15,7 +15,7 @@ document.addEventListener("click",function(e){
   Array.prototype.forEach.call(document.querySelectorAll("video.dvf"),function(x){x.pause()});
   if(b.dataset.drive){v=document.createElement("iframe");v.src="https://drive.google.com/file/d/"+b.dataset.drive+"/preview";v.allow="autoplay; fullscreen";v.allowFullscreen=true;v.title=b.getAttribute("aria-label").replace(/^Play: /,"")}
   else{v=document.createElement("video");v.src=b.dataset.mp4;v.controls=true;v.playsInline=true;v.autoplay=true;v.poster=b.querySelector("img").getAttribute("src");
-    var t=document.createElement("track");t.kind="captions";t.srclang="en";t.label="English";t.src=b.dataset.vtt;t.default=true;v.appendChild(t)}
+    if(b.dataset.vtt){var t=document.createElement("track");t.kind="captions";t.srclang="en";t.label="English";t.src=b.dataset.vtt;t.default=true;v.appendChild(t)}}
   v.className="dvf";b.parentNode.replaceChild(v,b);if(v.play){var p=v.play();if(p&&p.catch)p.catch(function(){})}v.focus&&v.focus();
 });
 })();
